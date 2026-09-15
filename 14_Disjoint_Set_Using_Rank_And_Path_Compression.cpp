@@ -1,45 +1,35 @@
 #include<bits/stdc++.h>
 using namespace std;
 
-int find(int i , vector<int>& parent){
+vector<int> parent;
+vector<int> rankArr;
+
+
+int find(int i){
     if(i==parent[i]){
         return i;
     }
 
     // path compression
-    return parent[i] = (parent[i],parent);
+    return parent[i] = find(parent[i]);
 }
 
-void Union(int x, int y , vector<int>& parent,vector<int>& rank){
-    int x_parent = find(x,parent);
-    int y_parent = find(y,parent);
+void Union(int x, int y){
+    int x_parent = find(x);
+    int y_parent = find(y);
 
     if(x_parent==y_parent){
         return;
     }
 
-    if(rank[x_parent]>rank[y_parent]){
+    if(rankArr[x_parent]>rankArr[y_parent]){
         parent[y_parent]=x_parent;
     }
-    else if(rank[x_parent]<rank[y_parent]){
+    else if(rankArr[x_parent]<rankArr[y_parent]){
         parent[x_parent]=y_parent;
     }
     else{
         parent[y_parent]=x_parent;
-        rank[x_parent]++;
-    }
-}
-
-
-int main(){
-    vector<int> queries =  {0,1,2,3,4,5,6};
-    vector<int> parents = queries;
-
-    for(int i=0;i<queries.size()-1;i++){
-        Union(queries[i],queries[i+1],parents);
-    }
-    
-    for(auto i : parents){
-        cout<<i<<endl;
+        rankArr[x_parent]++;
     }
 }

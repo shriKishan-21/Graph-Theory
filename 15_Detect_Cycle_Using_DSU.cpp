@@ -2,7 +2,7 @@
 using namespace std;
 
 vector<int> parent;
-vector<int> rank;
+vector<int> rankArr;
 
 
 int find(int i){
@@ -11,36 +11,36 @@ int find(int i){
     }
 
     // path compression
-    return parent[i] = (parent[i],parent);
+    return parent[i] = find(parent[i]);
 }
 
 void Union(int x, int y){
-    int x_parent = find(x,parent);
-    int y_parent = find(y,parent);
+    int x_parent = find(x);
+    int y_parent = find(y);
 
     if(x_parent==y_parent){
         return;
     }
 
-    if(rank[x_parent]>rank[y_parent]){
+    if(rankArr[x_parent]>rankArr[y_parent]){
         parent[y_parent]=x_parent;
     }
-    else if(rank[x_parent]<rank[y_parent]){
+    else if(rankArr[x_parent]<rankArr[y_parent]){
         parent[x_parent]=y_parent;
     }
     else{
         parent[y_parent]=x_parent;
-        rank[x_parent]++;
+        rankArr[x_parent]++;
     }
 }
 
 bool detectCycleUsingDSU(unordered_map<int,vector<int>> adj,int V,vector<int>& parent){
     parent.resize(V);
-    rank.resize(V);
+    rankArr.resize(V);
 
     for(int i=0;i<V;i++){
         parent[i] = i;
-        rank[i] = 1;
+        rankArr[i] = 1;
     }
 
     for(int u = 0;u<V;u++){
@@ -53,7 +53,7 @@ bool detectCycleUsingDSU(unordered_map<int,vector<int>> adj,int V,vector<int>& p
                     return true;
                 }
 
-                union(u,v);
+                Union(u,v);
             }
         }
         return false;
